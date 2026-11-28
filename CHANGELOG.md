@@ -6,6 +6,18 @@
 - C(H+A)RM relationship layer (humans + agents as contacts).
 - Import pipelines and skills library.
 
+## [0.5.3] - 2026-11-28
+
+### Added
+- Claude Code marketplace entry with the TurnState hook, `rdr` and `agent-trace-eval`.
+
+### Fixed
+- **plugin: the repo root is now the plugin**, so the TurnState hook script ships with it.
+
+### Docs
+- PRIVACY lists the working directory and project name the TurnState hook stores.
+- README: human-first top, then the setup protocol for AI agents.
+
 ## [0.5.2] - 2026-11-06
 
 ### Fixed
