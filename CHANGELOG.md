@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+### Fixed
+- **turnstate: a lost hook offset no longer re-reads the transcript.** The per-session offset
+  file lives in the temp dir; when it is gone (for example after a reboot) the hook now resumes
+  from the ledger's `MAX(byte_end)` for that session instead of byte 0, so it does not write a
+  duplicate, oversized row (`test_lost_offset.py`, second case of #3).
+
 ### Planned
 - Second Brain reference implementation (vault + RAG + reranker).
 - Graph / associative recall layer with entity-vs-theme gating.
