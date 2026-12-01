@@ -118,7 +118,13 @@ def offset_file(sid):
     return os.path.join(tempfile.gettempdir(), "charmos-turnstate-%s.off" % (sid or "unknown"))
 
 
-def read_offset(sid, fsize):
+def read_offset(sid, fsize, default=0):
+    """Saved byte offset for this session, or `default` when the file is missing or unusable.
+
+    The file lives in the temp dir, which a reboot may clear, so "missing" is a normal state.
+    Callers that can recover (the hook, via `ledger_offset`) pass default=None to tell a lost
+    offset apart from a real 0. updated: 2026-12-01
+    """
     try:
         with open(offset_file(sid), "r") as f:
             off = int(f.read().strip())
@@ -126,7 +132,31 @@ def read_offset(sid, fsize):
             return off
     except Exception:
         pass
-    return 0
+    return default
+
+
+def ledger_offset(sid, fsize):
+    """Where to resume when the offset file is lost: the ledger's own MAX(byte_end) for `sid`.
+
+    Why: starting at 0 re-read the whole transcript as one turn and wrote a duplicate, oversized
+    row (charm-os#3). Input: session id and current transcript size. Output: a byte offset in
+    [0, fsize]. Returns 0 when there is no ledger, no row for the session, or the mark is beyond
+    EOF (transcript truncated or replaced). Read-only: never creates the ledger file.
+    updated: 2026-12-01
+    """
+    try:
+        path = db_path()
+        if not os.path.isfile(path):
+            return 0
+        con = sqlite3.connect(path, timeout=3.0)
+        try:
+            r = con.execute("SELECT MAX(byte_end) FROM turns WHERE session_id=?", (sid,)).fetchone()
+        finally:
+            con.close()
+        off = int(r[0]) if r and r[0] is not None else 0
+        return off if 0 <= off <= fsize else 0
+    except Exception:
+        return 0
 
 
 def write_offset(sid, off):
@@ -168,7 +198,9 @@ def main():
         return
 
     fsize = os.path.getsize(tpath)
-    start = read_offset(sid, fsize)
+    start = read_offset(sid, fsize, None)
+    if start is None:                   # offset file lost (temp dir cleared): resume from the ledger
+        start = ledger_offset(sid, fsize)
     if fsize - start > MAX_NEW_BYTES:   # huge gap (e.g. first turn of a resumed session)
         # Leave the offset where it is and write nothing: the backfill starts at the last
         # recorded byte_end and ingests the whole gap, then moves this offset itself. Advancing
