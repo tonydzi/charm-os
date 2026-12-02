@@ -198,6 +198,30 @@ class TsCompare(unittest.TestCase):
         self.assertEqual(out[0]["tool_calls"][0]["function"]["arguments"]["max_tier"], 1)
         self.assertEqual(ta._ours(kept_a), "clean")
 
+    def test_reference_skips_proposals_with_no_parseable_ts(self):
+        # Proposal "a" (id sorts first) keeps no event; _ours([]) is "clean", so it used to win.
+        sys.path.insert(0, os.path.join(HERE, "interop"))
+        import to_agentevals as ta  # noqa: E402
+        by = {
+            "a": [{"event_id": "c0", "type": "COMMIT", "actor": "a", "ts": "not-a-time",
+                   "risk_tier": 2}],
+            "b": [{"event_id": "p", "type": "PROPOSE", "actor": "a", "ts": "2026-01-01T00:00:01Z"},
+                  {"event_id": "v", "type": "VERIFY", "actor": "b", "ts": "2026-01-01T00:00:02Z"},
+                  {"event_id": "c", "type": "COMMIT", "actor": "a", "ts": "2026-01-01T00:00:03Z",
+                   "risk_tier": 1}],
+        }
+        pid, kept = ta.pick_reference(by)
+        self.assertEqual(pid, "b")
+        self.assertEqual([e["event_id"] for e in kept], ["p", "v", "c"])
+        # The skipped event is still counted, not hidden.
+        self.assertEqual(ta.keep_parseable(by["a"])[1], 1)
+
+    def test_reference_is_none_when_every_event_is_filtered(self):
+        sys.path.insert(0, os.path.join(HERE, "interop"))
+        import to_agentevals as ta  # noqa: E402
+        by = {"a": [{"event_id": "c0", "type": "COMMIT", "actor": "a", "ts": "x"}]}
+        self.assertIsNone(ta.pick_reference(by))
+
 
 if __name__ == "__main__":
     unittest.main()

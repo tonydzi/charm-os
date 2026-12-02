@@ -106,6 +106,20 @@ def _ours(events):
     return ",".join(fails) if fails else "clean"
 
 
+def pick_reference(by):
+    """The (proposal_id, kept events) of the proposal our harness scores clean, or None.
+
+    Proposals whose events all lost their `ts` are left out: `_ours([])` reads "clean", which
+    would make an empty trajectory the reference (eval.load omits such a proposal entirely).
+    Ties go to the lowest proposal id, as before."""
+    kept_by = {pid: keep_parseable(events)[0] for pid, events in by.items()}
+    usable = {pid: kept for pid, kept in kept_by.items() if kept}
+    if not usable:
+        return None
+    pid = sorted(usable, key=lambda p: (_ours(usable[p]) != "clean", p))[0]
+    return pid, usable[pid]
+
+
 def main():
     try:
         from agentevals.trajectory.match import create_trajectory_match_evaluator
@@ -124,12 +138,14 @@ def main():
     # the reference is the proposal our own harness scores clean - the closest thing a live
     # fleet has to an "ideal trajectory", since nobody hand-writes reference runs for it.
     # Score and export the same filtered events (eval.load drops unparseable ts too).
-    def _kept(events):
-        kept, _nskip = keep_parseable(events)
-        return kept
-
-    clean = sorted(by, key=lambda p: (_ours(_kept(by[p])) != "clean", p))[0]
-    reference = adapt(_kept(by[clean]))
+    picked = pick_reference(by)
+    if picked is None:
+        skipped_all = sum(keep_parseable(events)[1] for events in by.values())
+        print("  no event with a parseable ts in %s (%d skipped) - no reference to compare against"
+              % (path, skipped_all), file=sys.stderr)
+        return 2
+    clean, reference_events = picked
+    reference = adapt(reference_events)
 
     print("\n  PART 1 - fixture vs reference = the clean proposal %s (%d events)\n"
           % (clean[:12], len(reference)))
@@ -138,6 +154,8 @@ def main():
     for pid, events in sorted(by.items()):
         kept, nskip = keep_parseable(events)
         skipped_ts += nskip
+        if not kept:  # every event dropped: eval.load omits this proposal, so no row either
+            continue
         out = adapt(kept)
         row = [str(ev[m](outputs=out, reference_outputs=reference)["score"]) for m in MODES]
         print("  %-14s %-12s %s" % (pid[:12], _ours(kept), " ".join("%-10s" % v for v in row)))
