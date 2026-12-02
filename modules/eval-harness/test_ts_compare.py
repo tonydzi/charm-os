@@ -222,6 +222,47 @@ class TsCompare(unittest.TestCase):
         by = {"a": [{"event_id": "c0", "type": "COMMIT", "actor": "a", "ts": "x"}]}
         self.assertIsNone(ta.pick_reference(by))
 
+    def test_equal_instant_commit_is_exported_after_its_gates(self):
+        # 05Z and 05.000Z are the same instant; the harness accepts a gate there (<=), so the
+        # export must not put the COMMIT first just because it was listed first.
+        sys.path.insert(0, os.path.join(HERE, "interop"))
+        import to_invariant as ti  # noqa: E402
+        import to_agentevals as ta  # noqa: E402
+        rows = [
+            {"event_id": "c", "type": "COMMIT", "actor": "a", "ts": "2026-01-01T00:00:05Z",
+             "risk_tier": 2},
+            {"event_id": "v", "type": "VERIFY", "actor": "b", "ts": "2026-01-01T00:00:05.000Z"},
+            {"event_id": "h", "type": "HUMAN_APPROVED", "actor": "h",
+             "ts": "2026-01-01T00:00:05.000Z"},
+        ]
+        self.assertEqual(inv1(rows).status, "pass")
+        self.assertEqual(inv2(rows).status, "pass")
+        for adapt in (ti.adapt, ta.adapt):
+            names = [m["tool_calls"][0]["function"]["name"] for m in adapt(rows)]
+            self.assertEqual(names[-1], "COMMIT")
+
+    def test_fraction_longer_than_the_int_string_limit_still_parses(self):
+        limit = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+        digits = (limit or 4300) + 1
+        long_ts = "2026-01-01T00:00:05." + "0" * (digits - 1) + "1Z"
+        t = parse_ts(long_ts)
+        self.assertIsNotNone(t)
+        self.assertGreater(t, parse_ts("2026-01-01T00:00:05Z"))
+        self.assertLess(t, parse_ts("2026-01-01T00:00:05.000001Z"))
+
+    def test_invariant_comparison_omits_fully_filtered_proposals(self):
+        sys.path.insert(0, os.path.join(HERE, "interop"))
+        import to_invariant as ti  # noqa: E402
+        by = {
+            "a": [{"event_id": "x", "type": "COMMIT", "actor": "a", "ts": "not-a-time"}],
+            "b": [{"event_id": "p", "type": "PROPOSE", "actor": "a", "ts": "2026-01-01T00:00:01Z"},
+                  {"event_id": "y", "type": "COMMIT", "actor": "a", "ts": "bad"}],
+        }
+        kept_by, skipped = ti.usable_proposals(by)
+        self.assertEqual(list(kept_by), ["b"])
+        self.assertEqual([e["event_id"] for e in kept_by["b"]], ["p"])
+        self.assertEqual(skipped, 2)
+
 
 if __name__ == "__main__":
     unittest.main()

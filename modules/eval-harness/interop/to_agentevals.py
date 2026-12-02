@@ -83,10 +83,10 @@ def adapt(events):
     Unparseable-ts events are dropped and counted (visible degradation; see keep_parseable).
     Count is on `adapt.skipped`."""
     sys.path.insert(0, os.path.join(HERE, ".."))
-    from invariants import parse_ts
+    from invariants import order_key
     kept, skipped = keep_parseable(events)
     adapt.skipped = skipped
-    ev = sorted(kept, key=lambda e: parse_ts(e.get("ts")))
+    ev = sorted(kept, key=order_key)
     return [{"role": "assistant", "content": "", "tool_calls": [{
         "id": e.get("event_id", ""), "type": "function",
         "function": {"name": e["type"],

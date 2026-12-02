@@ -33,6 +33,19 @@ _TS_RE = re.compile(
     r"(?:([Zz])|([+-])(\d{2}):?(\d{2}))?$")
 
 
+def _fraction(digits):
+    """The decimal fraction 0.<digits> as an exact Fraction, for any number of digits.
+
+    int(digits) raises ValueError past CPython's default 4,300-digit string-conversion limit,
+    which would turn a valid timestamp into a skipped one on some interpreters only. Converting
+    in short chunks never hits that limit, so the result does not depend on the setting."""
+    num = 0
+    for i in range(0, len(digits), 1000):
+        chunk = digits[i:i + 1000]
+        num = num * 10 ** len(chunk) + int(chunk)
+    return Fraction(num, 10 ** len(digits))
+
+
 def parse_ts(ts):
     """Parse an RFC 3339 / ISO 8601 `ts` into seconds since the Unix epoch, or None.
 
@@ -72,7 +85,7 @@ def parse_ts(ts):
             off = -off
         delta = dt + off - _EPOCH
         base = delta.days * 86400 + delta.seconds
-        frac_part = Fraction(int(frac or 0), 10 ** len(frac or ""))
+        frac_part = _fraction(frac or "")
         if leap:
             return 2 * base + 1 + frac_part
         return 2 * base + frac_part
@@ -85,6 +98,14 @@ _MIN = Fraction(-10 ** 12)   # sort key for an unparseable ts
 
 def _when(e):
     return parse_ts(e.get("ts"))
+
+
+def order_key(e):
+    """Sort key for exporting events: by instant, and at an equal instant a COMMIT comes after
+    the events that can gate it. The invariants accept a gate at the same instant as the commit
+    (`_at_or_before` uses <=), so an order-based export must not put the COMMIT first.
+    Only for events whose `ts` parses."""
+    return (parse_ts(e.get("ts")), 1 if e.get("type") == "COMMIT" else 0)
 
 
 def _sorted(events):
