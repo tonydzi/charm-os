@@ -133,14 +133,43 @@ def load(path):
     return by
 
 
+def keep_parseable(events):
+    """Drop events whose `ts` does not parse; return (kept, skipped_count).
+
+    Same visible-degradation rule as eval.load: falling back to a sort sentinel would move
+    malformed gates before a COMMIT and invent false agreement with order-based INV-1/2.
+    Callers must score `_ours` on this same kept list — filtering only in adapt() leaves local
+    verdicts on the unfiltered input and creates artificial disagreements.
+    """
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    from invariants import parse_ts
+    kept, skipped = [], 0
+    for e in events:
+        if parse_ts(e.get("ts")) is None:
+            skipped += 1
+            continue
+        kept.append(e)
+    return kept, skipped
+
+
 def adapt(events):
     """One proposal's events -> Invariant's input (assistant messages carrying tool calls).
 
     max_tier is stamped on every call because Invariant rules quantify over single events and
     cannot easily aggregate a trace-level maximum, while our INV-1 is defined on the proposal's
     highest risk tier. Doing that aggregation in the adapter keeps the rule readable and honest.
+
+    Events are ordered as instants (same parse_ts key as the harness), not lexicographically —
+    otherwise fractional/offset forms reverse chronology relative to INV-1/2/4.
+
+    Events whose `ts` does not parse are dropped and counted (see keep_parseable). The skip
+    count is returned on `adapt.skipped` and printed by main().
     """
-    ev = sorted(events, key=lambda e: e.get("ts", ""))
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    from invariants import parse_ts
+    kept, skipped = keep_parseable(events)
+    adapt.skipped = skipped
+    ev = sorted(kept, key=lambda e: parse_ts(e.get("ts")))
     max_tier = max((int(e.get("risk_tier", 0) or 0) for e in ev), default=0)
     return [{
         "role": "assistant",
@@ -240,9 +269,12 @@ def main():
     print("\n  FIXTURE - %s: %d proposals\n" % (os.path.basename(path), len(by)))
     head = "  %-14s %-40s %-6s %-13s agree" % ("proposal", "invariant", "ours", "invariant-ai")
     print(head + "\n  " + "-" * (len(head) - 2))
-    disagreements, rows = 0, {}
+    disagreements, rows, skipped_ts = 0, {}, 0
     for pid, events in sorted(by.items()):
-        ours, trace = _ours(events), adapt(events)
+        # Score and export the same filtered events (eval.load drops unparseable ts too).
+        kept, nskip = keep_parseable(events)
+        skipped_ts += nskip
+        ours, trace = _ours(kept), adapt(kept)
         rows[pid] = {}
         for name, pol in compiled.items():
             try:
@@ -257,6 +289,8 @@ def main():
             rows[pid][name] = {"ours": mine, "invariant": theirs, "agree": agree}
             print("  %-14s %-40s %-6s %-13s %s" % (
                 pid[:12], name, mine, theirs, "yes" if agree else "NO"))
+    if skipped_ts:
+        print("\n  ⚠ %d event(s) with unparseable ts skipped" % skipped_ts)
     print("\n  disagreements: %d · failed controls: %d\n" % (disagreements, bad_controls))
 
     if "--json" in sys.argv:

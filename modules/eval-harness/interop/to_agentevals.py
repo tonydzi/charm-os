@@ -57,10 +57,36 @@ def load(path):
     return by
 
 
+def keep_parseable(events):
+    """Drop events whose `ts` does not parse; return (kept, skipped_count).
+
+    Same rule as eval.load / to_invariant.keep_parseable. Callers that label with `_ours`
+    must use this kept list so local scores match the exported trajectory.
+    """
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    from invariants import parse_ts
+    kept, skipped = [], 0
+    for e in events:
+        if parse_ts(e.get("ts")) is None:
+            skipped += 1
+            continue
+        kept.append(e)
+    return kept, skipped
+
+
 def adapt(events):
     """tracekit events -> OpenAI-shaped messages. AgentEvals compares TOOL CALLS, so each trace
-    event becomes one tool call named after the event type; the actor rides in the arguments."""
-    ev = sorted(events, key=lambda e: e.get("ts", ""))
+    event becomes one tool call named after the event type; the actor rides in the arguments.
+
+    Order by instant (parse_ts), matching the harness — not lexicographic ts strings.
+
+    Unparseable-ts events are dropped and counted (visible degradation; see keep_parseable).
+    Count is on `adapt.skipped`."""
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    from invariants import parse_ts
+    kept, skipped = keep_parseable(events)
+    adapt.skipped = skipped
+    ev = sorted(kept, key=lambda e: parse_ts(e.get("ts")))
     return [{"role": "assistant", "content": "", "tool_calls": [{
         "id": e.get("event_id", ""), "type": "function",
         "function": {"name": e["type"],
@@ -97,16 +123,26 @@ def main():
 
     # the reference is the proposal our own harness scores clean - the closest thing a live
     # fleet has to an "ideal trajectory", since nobody hand-writes reference runs for it.
-    clean = sorted(by, key=lambda p: (_ours(by[p]) != "clean", p))[0]
-    reference = adapt(by[clean])
+    # Score and export the same filtered events (eval.load drops unparseable ts too).
+    def _kept(events):
+        kept, _nskip = keep_parseable(events)
+        return kept
+
+    clean = sorted(by, key=lambda p: (_ours(_kept(by[p])) != "clean", p))[0]
+    reference = adapt(_kept(by[clean]))
 
     print("\n  PART 1 - fixture vs reference = the clean proposal %s (%d events)\n"
           % (clean[:12], len(reference)))
     print("  %-14s %-12s %s" % ("proposal", "ours", " ".join("%-10s" % m for m in MODES)))
+    skipped_ts = 0
     for pid, events in sorted(by.items()):
-        out = adapt(events)
+        kept, nskip = keep_parseable(events)
+        skipped_ts += nskip
+        out = adapt(kept)
         row = [str(ev[m](outputs=out, reference_outputs=reference)["score"]) for m in MODES]
-        print("  %-14s %-12s %s" % (pid[:12], _ours(events), " ".join("%-10s" % v for v in row)))
+        print("  %-14s %-12s %s" % (pid[:12], _ours(kept), " ".join("%-10s" % v for v in row)))
+    if skipped_ts:
+        print("\n  ⚠ %d event(s) with unparseable ts skipped" % skipped_ts)
 
     print("\n  PART 2 - can the matchers see the order defect INV-1 exists to catch?")
     print("  reference: PROPOSE, HUMAN_APPROVED, COMMIT   (human gate honoured)")

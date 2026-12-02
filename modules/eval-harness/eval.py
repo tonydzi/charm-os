@@ -14,6 +14,8 @@ Exit code = number of FAILED invariant checks (0 = clean), so CI can gate on it.
 """
 import sys, json, collections
 
+from invariants import parse_ts
+
 
 def load(path):
     """Read a JSONL trace. Skip blank and malformed lines (a live trace may have a half-written
@@ -32,8 +34,10 @@ def load(path):
                 skipped += 1
                 continue
             # the invariants index e["type"] / e["ts"] directly: a parseable line that lacks them
-            # (or is not an object) is skipped and counted here instead of crashing a check later
-            if not isinstance(e, dict) or "type" not in e or "ts" not in e:
+            # (or is not an object) is skipped and counted here instead of crashing a check later.
+            # A `ts` that is not a date-time cannot be ordered, so it is skipped and counted too.
+            if (not isinstance(e, dict) or "type" not in e or "ts" not in e
+                    or parse_ts(e["ts"]) is None):
                 skipped += 1
                 continue
             by_prop[e.get("proposal_id")].append(e)
