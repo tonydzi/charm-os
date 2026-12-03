@@ -248,6 +248,9 @@ USAGE = "usage: rdr {recall|research|memo} <query-or-title>"
 
 
 def main(argv):
+    # Output echoes user text (queries, note titles); a legacy stdout encoding must not crash it.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(USAGE); return 0
     cmd = argv[1]
