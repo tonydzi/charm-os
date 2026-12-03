@@ -1,5 +1,8 @@
 ## [Unreleased]
 
+### Fixed
+- eval-harness: `ts` is compared as an instant (offsets, fractional seconds), not as a string; events with an unparseable `ts` are skipped and counted. Thanks to @Beehtrix (#11).
+
 ### Planned
 - Second Brain reference implementation (vault + RAG + reranker).
 - Graph / associative recall layer with entity-vs-theme gating.
