@@ -133,7 +133,12 @@ def recall_notes(qterms, limit=8):
                 continue
             d, tot = score(text, qterms)
             if d:
-                hits.append((d, tot, fp))
+                matching_line = next(
+                    (line.strip() for line in text.splitlines()
+                     if score(line, qterms)[0]),
+                    "",
+                )
+                hits.append((d, tot, fp, matching_line[:120]))
     hits.sort(key=lambda h: (h[0], h[1]), reverse=True)
     return hits[:limit]
 
@@ -155,7 +160,7 @@ def cmd_recall(query):
             print("    decision: %s" % dec[:120])
     if notes:
         print("\n## From notes (%s)" % os.environ.get("CHARMOS_NOTES_DIR"))
-        for d, tot, fp in notes:
+        for d, tot, fp, _ in notes:
             print("- %s  (%d terms)" % (fp, d))
     return led, notes
 
@@ -186,12 +191,19 @@ action. Surface decisions for a human to make.
 def cmd_research(query):
     qt = terms(query)
     led = recall_ledger(qt) if qt else []
-    if led:
-        ctx_lines = []
-        for d, tot, ts, project, ask, decisions in led:
-            ctx_lines.append("- [%s] %s" % (ts, (ask or "").strip()[:120]))
-            for dec in safe_decisions(decisions)[:1]:
-                ctx_lines.append("    -> %s" % dec[:120])
+    notes = recall_notes(qt) if qt else []
+    ctx_lines = []
+    for d, tot, ts, project, ask, decisions in led:
+        ctx_lines.append("- [%s] %s" % (ts, (ask or "").strip()[:120]))
+        for dec in safe_decisions(decisions)[:1]:
+            ctx_lines.append("    -> %s" % dec[:120])
+    if notes:
+        if ctx_lines:
+            ctx_lines.append("")
+        ctx_lines.append("## From notes")
+        for d, tot, fp, snippet in notes:
+            ctx_lines.append("- %s: %s" % (fp, snippet))
+    if ctx_lines:
         context = "\n".join(ctx_lines)
     else:
         context = "  (recall found nothing relevant -- treat as a cold start)"

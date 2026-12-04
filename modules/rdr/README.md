@@ -50,6 +50,14 @@ backend behind the same loop without changing how you work.
 | `CHARMOS_NOTES_DIR` | _(unset)_ | extra folder of `.md`/`.txt` notes to grep in recall |
 | `CHARMOS_MEMO_DIR` | `./decisions` | where `rdr memo` writes |
 
+## Verify
+
+Run the focused RDR tests from the repository root:
+
+```bash
+python modules/rdr/test_rdr.py
+```
+
 ## Design notes
 
 - **Recall before research before decision** is the whole point. The tool nudges
