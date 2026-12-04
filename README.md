@@ -186,6 +186,8 @@ Questions, war stories, or you want to run this on your own fleet:
 
 ## Contributors welcome — and here is what we are missing
 
+Run tests locally with `python -m unittest discover -v -p "test_*.py"` from each of `modules/turnstate` and `modules/eval-harness`.
+
 We spend a lot of time answering other people's issues. It was fair to say out loud
 what we have not built ourselves:
 
