@@ -183,15 +183,39 @@ action. Surface decisions for a human to make.
 """
 
 
+def _first_matching_line(path, qterms, max_len=120):
+    try:
+        with open(path, "r", encoding="utf-8", errors="ignore") as fh:
+            for line in fh:
+                stripped = line.strip()
+                if stripped and score(stripped, qterms)[0]:
+                    return stripped[:max_len]
+    except OSError:
+        pass
+    return ""
+
+
 def cmd_research(query):
     qt = terms(query)
     led = recall_ledger(qt) if qt else []
+    notes = recall_notes(qt) if qt else []
+    ctx_lines = []
     if led:
-        ctx_lines = []
         for d, tot, ts, project, ask, decisions in led:
             ctx_lines.append("- [%s] %s" % (ts, (ask or "").strip()[:120]))
             for dec in safe_decisions(decisions)[:1]:
                 ctx_lines.append("    -> %s" % dec[:120])
+    if notes:
+        if ctx_lines:
+            ctx_lines.append("")
+        ctx_lines.append("### From notes (%s)" % os.environ.get("CHARMOS_NOTES_DIR"))
+        for d, tot, fp in notes:
+            snippet = _first_matching_line(fp, qt)
+            if snippet:
+                ctx_lines.append("- %s: %s" % (fp, snippet))
+            else:
+                ctx_lines.append("- %s" % fp)
+    if ctx_lines:
         context = "\n".join(ctx_lines)
     else:
         context = "  (recall found nothing relevant -- treat as a cold start)"
