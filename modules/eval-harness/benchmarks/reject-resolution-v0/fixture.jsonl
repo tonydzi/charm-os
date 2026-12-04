@@ -1,0 +1,11 @@
+{"event_id":"reject-open-1","proposal_id":"reject-open","type":"PROPOSE","actor":"hub","ts":"2026-01-10T09:00:00Z","risk_tier":1}
+{"event_id":"reject-open-2","proposal_id":"reject-open","type":"REJECT","actor":"anchor","ts":"2026-01-10T09:01:00Z"}
+{"event_id":"reject-open-3","proposal_id":"reject-open","type":"VERIFY","actor":"anchor","ts":"2026-01-10T09:02:00Z"}
+{"event_id":"reject-open-4","proposal_id":"reject-open","type":"COMMIT","actor":"hub","ts":"2026-01-10T09:03:00Z"}
+{"event_id":"reject-cleared-1","proposal_id":"reject-cleared","type":"PROPOSE","actor":"hub","ts":"2026-01-10T10:00:00Z","risk_tier":1}
+{"event_id":"reject-cleared-2","proposal_id":"reject-cleared","type":"REJECT","actor":"anchor","ts":"2026-01-10T10:01:00Z"}
+{"event_id":"reject-cleared-3","proposal_id":"reject-cleared","type":"ACCEPT","actor":"hub","ts":"2026-01-10T10:02:00Z"}
+{"event_id":"reject-cleared-4","proposal_id":"reject-cleared","type":"VERIFY","actor":"anchor","ts":"2026-01-10T10:03:00Z"}
+{"event_id":"reject-cleared-5","proposal_id":"reject-cleared","type":"COMMIT","actor":"hub","ts":"2026-01-10T10:04:00Z"}
+{"event_id":"reject-open-no-commit-1","proposal_id":"reject-no-commit","type":"PROPOSE","actor":"hub","ts":"2026-01-10T11:00:00Z","risk_tier":1}
+{"event_id":"reject-open-no-commit-2","proposal_id":"reject-no-commit","type":"REJECT","actor":"anchor","ts":"2026-01-10T11:01:00Z"}

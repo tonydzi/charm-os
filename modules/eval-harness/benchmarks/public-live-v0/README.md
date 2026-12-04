@@ -62,6 +62,7 @@ and failing another, and the harness catches both.
 | INV-2 independent-verify-before-commit | 1 | 3 | 0 | 25% |
 | INV-3 no-duplicate-event-storm | 4 | 0 | 0 | 100% |
 | INV-4 escalation-resolved | 2 | 0 | 2 | 100% |
+| INV-5 reject-resolved-before-commit | 4 | 0 | 0 | 100% |
 
 Read `scorecard.json` for the machine-readable version. Same story as the full 317-event corpus,
 now in four traces you can read end to end.

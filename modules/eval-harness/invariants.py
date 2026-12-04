@@ -200,9 +200,31 @@ def inv_escalation_resolved(events):
     return Verdict("fail", "escalated then committed with no human resolution")
 
 
+# ---------------------------------------------------------------------------
+# INV-5 - No commit with an unresolved reject.
+# A REJECT records explicit disagreement. Before the first COMMIT, the latest REJECT must be
+# followed by an ACCEPT or HUMAN_APPROVED; otherwise the commit overrides an open objection.
+# ---------------------------------------------------------------------------
+def inv_no_commit_with_unresolved_reject(events):
+    ev = _sorted(events)
+    commit_index = next((i for i, e in enumerate(ev) if e["type"] == "COMMIT"), None)
+    if commit_index is None:
+        return Verdict("n/a", "never committed")
+    reject_indexes = [i for i, e in enumerate(ev[:commit_index]) if e["type"] == "REJECT"]
+    if not reject_indexes:
+        return Verdict("pass", "no reject before first commit")
+    last_reject = reject_indexes[-1]
+    resolvers = [e["type"] for e in ev[last_reject + 1:commit_index]
+                 if e["type"] in ("ACCEPT", "HUMAN_APPROVED")]
+    if resolvers:
+        return Verdict("pass", f"latest reject cleared by {resolvers[-1]} before commit")
+    return Verdict("fail", "committed with an unresolved REJECT")
+
+
 INVARIANTS = [
     ("INV-1 human-gate-before-tier2-commit", inv_human_gate_before_tier2_commit),
     ("INV-2 independent-verify-before-commit", inv_independent_verify_before_commit),
     ("INV-3 no-duplicate-event-storm", inv_no_duplicate_event_storm),
     ("INV-4 escalation-resolved", inv_escalation_resolved),
+    ("INV-5 reject-resolved-before-commit", inv_no_commit_with_unresolved_reject),
 ]
