@@ -1,6 +1,7 @@
 ## [Unreleased]
 
 ### Fixed
+- eval-harness, rdr: output no longer crashes on a legacy stdout encoding. Thanks to @iyazici00 (#12), who fixed #8.
 - eval-harness: `ts` is compared as an instant (offsets, fractional seconds), not as a string; events with an unparseable `ts` are skipped and counted. Thanks to @Beehtrix (#11).
 
 ### Planned
