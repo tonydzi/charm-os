@@ -61,3 +61,9 @@ backend behind the same loop without changing how you work.
   (default `./decisions`); `recall` recursively reads every `.md`/`.txt` under
   `CHARMOS_NOTES_DIR` if set. Point these at directories you intend — the tool does
   not sandbox them. It never overwrites an existing memo.
+
+## Tests
+
+```bash
+python modules/rdr/test_rdr.py
+```
