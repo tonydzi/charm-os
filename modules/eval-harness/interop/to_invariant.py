@@ -260,6 +260,9 @@ CONTROLS = {
 
 
 def main():
+    # Legacy stdout encodings (cp1252) must not crash on the non-ASCII warning below.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
         from invariant.analyzer import LocalPolicy
     except ImportError:

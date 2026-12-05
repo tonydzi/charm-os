@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "CharmOS modules for Claude Code: TurnState memory hook, RDR decision loop, agent trace eval.",
-    "version": "0.5.3"
+    "version": "0.5.4"
   },
   "plugins": [
     {
       "name": "charm-os",
       "source": "./",
       "description": "TurnState Stop hook that writes your prompts into a local SQLite database, plus skills rdr and agent-trace-eval. Python 3, no network.",
-      "version": "0.5.3",
+      "version": "0.5.4",
       "license": "Apache-2.0",
       "category": "productivity"
     }

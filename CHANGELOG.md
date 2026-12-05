@@ -1,14 +1,16 @@
 ## [Unreleased]
 
-### Fixed
-- eval-harness, rdr: output no longer crashes on a legacy stdout encoding. Thanks to @iyazici00 (#12), who fixed #8.
-- eval-harness: `ts` is compared as an instant (offsets, fractional seconds), not as a string; events with an unparseable `ts` are skipped and counted. Thanks to @Beehtrix (#11).
-
 ### Planned
 - Second Brain reference implementation (vault + RAG + reranker).
 - Graph / associative recall layer with entity-vs-theme gating.
 - C(H+A)RM relationship layer (humans + agents as contacts).
 - Import pipelines and skills library.
+
+## [0.5.4] - 2026-12-05
+
+### Fixed
+- eval-harness, rdr: output no longer crashes on a legacy stdout encoding. Thanks to @iyazici00 (#12), who fixed #8.
+- eval-harness: `ts` is compared as an instant (offsets, fractional seconds), not as a string; events with an unparseable `ts` are skipped and counted. Thanks to @Beehtrix (#11).
 
 ## [0.5.3] - 2026-11-28
 
