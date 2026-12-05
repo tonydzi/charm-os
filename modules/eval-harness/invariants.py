@@ -206,7 +206,15 @@ def inv_escalation_resolved(events):
 # followed by an ACCEPT or HUMAN_APPROVED; otherwise the commit overrides an open objection.
 # ---------------------------------------------------------------------------
 def inv_no_commit_with_unresolved_reject(events):
-    ev = _sorted(events)
+    def key(e):
+        instant = _when(e)
+        # At a tie, a resolver belongs before the REJECT it would clear, and a REJECT belongs
+        # before COMMIT. Thus a tied ACCEPT cannot clear a REJECT, while a tied REJECT blocks
+        # the commit regardless of the input order or a prior order_key export.
+        rank = {"ACCEPT": 0, "HUMAN_APPROVED": 0, "REJECT": 1, "COMMIT": 2}.get(e["type"], 0)
+        return (instant if instant is not None else _MIN, rank)
+
+    ev = sorted(events, key=key)
     commit_index = next((i for i, e in enumerate(ev) if e["type"] == "COMMIT"), None)
     if commit_index is None:
         return Verdict("n/a", "never committed")
