@@ -44,7 +44,7 @@ companion `modules/turnstate/turnstate_backfill.py` rebuilds the ledger from tra
 | skill | use it for |
 |---|---|
 | `rdr` | Recall what past sessions already said, print a deep-research prompt for the gaps, scaffold a decision memo. Reads the TurnState ledger. |
-| `agent-trace-eval` | Score a multi-agent JSONL event trace against four safety invariants; exit code = failed checks. |
+| `agent-trace-eval` | Score a multi-agent JSONL event trace against five safety invariants; exit code = failed checks. |
 
 ## Configuration (environment variables, optional)
 
