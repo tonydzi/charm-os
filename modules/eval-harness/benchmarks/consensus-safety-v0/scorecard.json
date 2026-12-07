@@ -206,6 +206,14 @@
           "escalated then committed with no human resolution"
         ]
       ]
+    },
+    "INV-5 reject-resolved-before-commit": {
+      "pass": 39,
+      "fail": 0,
+      "n/a": 25,
+      "applicable": 39,
+      "pass_rate": 1.0,
+      "failures": []
     }
   }
 }

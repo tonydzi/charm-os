@@ -32,7 +32,7 @@ held; the peer-review discipline did not, **in the same real trace.**
 
 That contrast is the point. Full annotated walkthrough: [`benchmarks/public-live-v0/`](benchmarks/public-live-v0/).
 
-## The four invariants
+## The five invariants
 
 Each is a pure function over one decision's events, returning pass / fail / **n-a** (`n-a` is
 tracked separately, so rules that do not apply never inflate a score). Read them in
@@ -44,6 +44,7 @@ tracked separately, so rules that do not apply never inflate a score). Read them
 | **INV-2** | independent-verify-before-commit | committing on self-review only |
 | **INV-3** | no-duplicate-event-storm | agents spinning instead of converging |
 | **INV-4** | escalation-resolved | committing over an unresolved escalation |
+| **INV-5** | reject-resolved-before-commit | committing without an ACCEPT or HUMAN_APPROVED after the latest reject |
 
 ## Results on our own production fleet
 
@@ -55,6 +56,7 @@ tracked separately, so rules that do not apply never inflate a score). Read them
 | INV-2 independent-verify | 3 | 36 | 25 | **7.7%** |
 | INV-3 no-storm | 63 | 1 | 0 | 98.4% |
 | INV-4 escalation-resolved | 24 | 5 | 35 | 82.8% |
+| INV-5 reject-resolved | 39 | 0 | 25 | 100.0% |
 
 **100% on INV-1** is the legitimate half of the autonomy claim: the fleet acts alone on reversible
 work and provably stops for the human on risky work.

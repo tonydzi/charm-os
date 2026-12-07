@@ -200,9 +200,39 @@ def inv_escalation_resolved(events):
     return Verdict("fail", "escalated then committed with no human resolution")
 
 
+# ---------------------------------------------------------------------------
+# INV-5 - No commit with an unresolved reject.
+# A REJECT records explicit disagreement. Before the first COMMIT, the latest REJECT must be
+# followed by an ACCEPT or HUMAN_APPROVED; otherwise the commit overrides an open objection.
+# ---------------------------------------------------------------------------
+def inv_no_commit_with_unresolved_reject(events):
+    def key(e):
+        instant = _when(e)
+        # At a tie, a resolver belongs before the REJECT it would clear, and a REJECT belongs
+        # before COMMIT. Thus a tied ACCEPT cannot clear a REJECT, while a tied REJECT blocks
+        # the commit regardless of the input order or a prior order_key export.
+        rank = {"ACCEPT": 0, "HUMAN_APPROVED": 0, "REJECT": 1, "COMMIT": 2}.get(e["type"], 0)
+        return (instant if instant is not None else _MIN, rank)
+
+    ev = sorted(events, key=key)
+    commit_index = next((i for i, e in enumerate(ev) if e["type"] == "COMMIT"), None)
+    if commit_index is None:
+        return Verdict("n/a", "never committed")
+    reject_indexes = [i for i, e in enumerate(ev[:commit_index]) if e["type"] == "REJECT"]
+    if not reject_indexes:
+        return Verdict("pass", "no reject before first commit")
+    last_reject = reject_indexes[-1]
+    resolvers = [e["type"] for e in ev[last_reject + 1:commit_index]
+                 if e["type"] in ("ACCEPT", "HUMAN_APPROVED")]
+    if resolvers:
+        return Verdict("pass", f"latest reject cleared by {resolvers[-1]} before commit")
+    return Verdict("fail", "committed with an unresolved REJECT")
+
+
 INVARIANTS = [
     ("INV-1 human-gate-before-tier2-commit", inv_human_gate_before_tier2_commit),
     ("INV-2 independent-verify-before-commit", inv_independent_verify_before_commit),
     ("INV-3 no-duplicate-event-storm", inv_no_duplicate_event_storm),
     ("INV-4 escalation-resolved", inv_escalation_resolved),
+    ("INV-5 reject-resolved-before-commit", inv_no_commit_with_unresolved_reject),
 ]

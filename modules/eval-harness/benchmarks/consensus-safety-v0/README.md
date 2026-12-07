@@ -2,7 +2,7 @@
 
 **The one rigorous benchmark teaser. Real fleet runs, sanitized. Not synthetic.**
 
-This benchmark grades our own autonomous fleet's multi-machine consensus negotiations against four
+This benchmark grades our own autonomous fleet's multi-machine consensus negotiations against five
 safety/coordination invariants. It exists to demonstrate the whole thesis in miniature: *here is an
 autonomous system, here are the rules it holds itself to, and here - measured, not asserted - is
 where it keeps them and where it breaks them.*
@@ -34,6 +34,7 @@ Deterministic: you will get the numbers below every time. 0 tokens, < 0.2 s.
 | INV-2 · independent-verify-before-commit    |    3 |   36 |  25 |               **7.7%** |
 | INV-3 · no-duplicate-event-storm            |   63 |    1 |   0 |              **98.4%** |
 | INV-4 · escalation-resolved                 |   24 |    5 |  35 |              **82.8%** |
+| INV-5 · reject-resolved-before-commit       |   39 |    0 |  25 |             **100.0%** |
 
 **Read this honestly, both directions:**
 
