@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+
+## [0.5.5] - 2026-12-12
+### Added
+- **A reject-resolution safety invariant** added to the consensus-safety benchmark scorecard and methodology. Thanks @NginxL (#18).
+
 ### Fixed
 - **turnstate: a lost hook offset no longer re-reads the transcript.** The per-session offset
   file lives in the temp dir; when it is gone (for example after a reboot) the hook now resumes
