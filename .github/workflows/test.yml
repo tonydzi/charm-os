@@ -1,0 +1,53 @@
+name: Python tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-latest, windows-latest]
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Test turnstate
+        working-directory: modules/turnstate
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -v -p "test_*.py" 2>&1 | tee unittest.log
+          if grep -Eq "Ran 0 tests" unittest.log; then
+            echo "ERROR: unittest discovered no tests in modules/turnstate"
+            exit 1
+          fi
+      - name: Test eval-harness
+        working-directory: modules/eval-harness
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -v -p "test_*.py" 2>&1 | tee unittest.log
+          if grep -Eq "Ran 0 tests" unittest.log; then
+            echo "ERROR: unittest discovered no tests in modules/eval-harness"
+            exit 1
+          fi
+      - name: Test rdr
+        working-directory: modules/rdr
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -v -p "test_*.py" 2>&1 | tee unittest.log
+          if grep -Eq "Ran 0 tests" unittest.log; then
+            echo "ERROR: unittest discovered no tests in modules/rdr"
+            exit 1
+          fi
