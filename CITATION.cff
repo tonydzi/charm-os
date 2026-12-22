@@ -10,4 +10,4 @@ authors:
 repository-code: "https://github.com/tonydzi/charm-os"
 url: "https://github.com/tonydzi/charm-os"
 abstract: >-
-  CharmOS / C(H+A)RM — open-source framework to manage humans AND AI agents as first-class relationships, on a personal second brain, driven by the RDR loop (Recall to Deep Research). Manifest-first, Apache-2.0.
+  CharmOS: three Python stdlib tools for AI agents: a per-turn SQLite memory ledger, the RDR loop (recall, research prompt, decision memo) and a safety scorer for agent traces. A CRM for humans and agents is planned, not built yet. Apache-2.0.

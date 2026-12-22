@@ -8,6 +8,8 @@ Your knowledge, your AI agents' memory, and your relationships live in three dif
 
 One owned system should hold all three, and a single loop should turn them into decisions.
 
+This is the design. Today the memory ledger and the RDR loop ship. The vault, semantic recall and the C(H+A)RM layer are planned.
+
 ### 1. A second brain you own
 
 Local-first markdown, semantic recall (embeddings + reranker), and an always-on memory ledger that records every working turn at near-zero cost. The goal is not "search". The goal is a growing model of how you think, a digital twin that outlives any single chat session or vendor.
@@ -31,7 +33,7 @@ Recall is necessary but never sufficient. Deep Research without recall repeats o
 - **You own it.** Local-first, your data never leaves your machine unless you send it.
 - **Repairable by a human.** Simple enough that a non-engineer can understand and fix it. Complexity must justify itself.
 - **Code out, data home.** We open-source the framework, never the personal data. Examples are always synthetic.
-- **Evidence over slogans.** New ideas (the C(H+A)RM category, the RDR loop) are backed by working tooling and documented practice, not buzzwords.
+- **Evidence over slogans.** New ideas (the C(H+A)RM category, the RDR loop) should be backed by working tooling and documented practice, not buzzwords. RDR has a working tool today; C(H+A)RM does not yet.
 
 ## North star
 

@@ -6,7 +6,7 @@
 
 It is memorable, and yes, it reads like "charm". That is fine as a headline, but we never rely on the acronym alone. Every use is paired with a plain-language line:
 
-> **C(H+A)RM is the first open-source CRM that manages both your human contacts and your AI agents as first-class relationships.**
+> **C(H+A)RM is a planned open-source CRM that manages both your human contacts and your AI agents as first-class relationships.**
 
 ## Why a new category
 
@@ -25,8 +25,8 @@ Treating an agent as a contact, with a profile, notes, and follow-ups, is not a 
 - **Relationship intelligence** (e.g. proprietary tools): auto-capture and analytics for human networks, not agent-aware, not open source.
 - **Agent memory** (e.g. Mem0, Letta): stores facts for agents, but does not model the agent as a relationship you manage, and has no human CRM.
 
-C(H+A)RM is the union: **relationship intelligence extended to include AI agents, open source, grounded in your own second brain.**
+C(H+A)RM is meant to be the union: **relationship intelligence extended to include AI agents, open source, grounded in your own second brain.**
 
 ## Honest framing
 
-This is an uncharted category. Adoption depends on whether people accept that an AI agent deserves the same management as a human contact. We argue it does, and we back the claim with working tooling rather than slogans.
+This is an uncharted category. Adoption depends on whether people accept that an AI agent deserves the same management as a human contact. We argue it does. The contact layer is not built yet, so there is no working tool to back the claim.

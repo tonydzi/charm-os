@@ -6,14 +6,14 @@ RDR is the decision method at the center of the framework. It exists because **r
 
 1. **Recall.** Pull everything you already know from your second brain: notes, past decisions, prior research, contacts. Cheap retrieval first.
 2. **Gap.** State plainly what you do not know yet, the open questions.
-3. **Deep Research.** Answer the gap from the outside world. This can be handed to an external research tool; the framework produces the prompt and ingests the result.
+3. **Deep Research.** Answer the gap from the outside world. This can be handed to an external research tool; the `rdr` command prints the prompt, and you paste the result into the memo.
 4. **Synthesis.** Merge recall + research into a short **Decision Memo**: problem, what we know, options, risks, recommendation. Only then act.
 
 ## Why a named loop
 
 Named loops (OODA, Build-Measure-Learn, PDCA) become real methods when they are backed by tooling and habit, not just marketing. RDR is backed by:
 
-- a recall engine (semantic + associative),
+- a recall command (whole-word matching over the ledger and an optional notes folder; semantic and associative recall are planned),
 - a deep-research handoff format,
 - a Decision Memo template,
 - versioning that maps product progress to RDR cycles.

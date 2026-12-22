@@ -1,6 +1,6 @@
 # Architecture
 
-Three layers plus the loop that drives them.
+Three layers plus the loop that drives them. This is the target design. Shipped today: the memory ledger, the RDR loop (`recall` matches whole words, not embeddings), a trace scorer and two skills. The vault, semantic and associative recall, C(H+A)RM and the import pipelines are planned.
 
 ## 1. Second Brain (knowledge + memory)
 

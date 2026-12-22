@@ -1,6 +1,6 @@
 # Privacy and Data Safety
 
-This framework runs on deeply personal data: notes, messages, contacts, call transcripts. Open-sourcing it safely means one hard rule.
+This framework is designed for deeply personal data: notes, messages, contacts, call transcripts. Open-sourcing it safely means one hard rule.
 
 ## The rule: code out, data home
 

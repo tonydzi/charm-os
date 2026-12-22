@@ -4,8 +4,10 @@ Written for AI coding agents, and equally readable by a human contributor. Short
 
 ## What this repo is
 
-CharmOS — a framework that treats humans **and** AI agents as first-class relationships on top of a
-local-first markdown vault, driven by one loop: **RDR** (Recall → Deep Research → Synthesis).
+CharmOS: three small Python tools (a memory ledger, the **RDR** loop and a trace scorer). The design
+goal is a framework that treats humans **and** AI agents as first-class relationships on top of a
+local-first markdown vault, driven by RDR (Recall → Deep Research → Synthesis). The relationship
+layer and the vault are planned, not built.
 
 It is manifest-first: the design documents are the product, and the modules are the parts of it
 that are already real. Read [`MANIFESTO.md`](MANIFESTO.md) and [`docs/architecture.md`](docs/architecture.md)

@@ -1,4 +1,6 @@
 ## [Unreleased]
+### Docs
+- Docs now say what ships (ledger, RDR loop, trace scorer) and what is planned (second brain, contact layer).
 
 
 ## [0.5.5] - 2026-12-12

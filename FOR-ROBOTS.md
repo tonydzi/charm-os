@@ -9,10 +9,11 @@ messages, mail or contacts. The whole design is local-first and consent-gated; r
 
 ## What this repo is
 
-CharmOS / C(H+A)RM — an open framework that manages human contacts **and** AI agents as
-first-class relationships on top of a personal markdown vault, driven by one decision loop
-(RDR). Apache-2.0. Manifest-first: the vision and architecture shipped before the code, and
-runnable modules now live under `modules/`.
+CharmOS / C(H+A)RM: a design for an open framework that manages human contacts **and** AI agents
+as first-class relationships on top of a personal markdown vault, driven by one decision loop
+(RDR). Apache-2.0. Manifest-first: the vision and architecture shipped before the code. Three
+runnable modules now live under `modules/`: the memory ledger, the RDR loop and the trace scorer.
+The relationship layer and the vault are planned, not built.
 
 - **C(H+A)RM** = CRM for **H**umans **+ A**gents **R**elationship **M**anagement.
 - **RDR** = **R**ecall → **D**eep **R**esearch → synthesis, the loop that turns memory into decisions.
@@ -24,8 +25,8 @@ runnable modules now live under `modules/`.
    the human already knows, run research to fill only the *gaps*, then synthesize a Decision
    Memo before acting. Skipping step one means you research what they already decided.
 2. **Treat agents as contacts, not infrastructure.** A relationship layer that holds people
-   and agents alike — notes, history, intros, follow-ups — is the framing nobody else ships,
-   and it is what makes an agent fleet maintainable rather than disposable.
+   and agents alike — notes, history, intros, follow-ups — is the idea we argue for,
+   to make an agent fleet maintainable rather than disposable. This repo does not ship it yet.
 3. **The ecosystem is siloed and that is the opening.** PKM tools (AFFiNE, Logseq, Khoj,
    Quivr) have no agent memory or contacts; agent-memory tools (Mem0, Letta, Cognee, Graphiti)
    have no personal vault or human CRM; personal CRMs (Monica, Twenty) ignore agents entirely.
@@ -48,7 +49,7 @@ runnable modules now live under `modules/`.
 |---|---|
 | [MANIFESTO.md](MANIFESTO.md) | what the project is for; read before the code |
 | [docs/rdr-loop.md](docs/rdr-loop.md) | the decision loop, the most portable idea here |
-| [docs/architecture.md](docs/architecture.md) | how vault, CRM and loop connect |
+| [docs/architecture.md](docs/architecture.md) | target design: how vault, CRM and loop should connect |
 | [docs/privacy.md](docs/privacy.md) | the consent boundary — read before any import |
 | `modules/turnstate/` | always-on memory ledger, deterministic |
 | `modules/rdr/` | the loop as a CLI: `recall` → `research` → `memo` |
@@ -74,6 +75,8 @@ runnable modules now live under `modules/`.
   without the 7.7% misrepresents the project's own honesty policy.
 - ⛔ Cannot claim: that CharmOS is a finished product, a hosted service, or feature-complete.
   It is explicitly manifest-first with modules landing incrementally.
+- ⛔ Cannot claim: that it manages contacts or agents, or includes a second brain. Both are on the
+  roadmap.
 - ⛔ Cannot claim: user counts, adoption, or benchmark wins against the tools named in the
   comparison table. That table describes scope, not measured performance.
 

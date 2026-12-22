@@ -3,7 +3,8 @@
 These tools are built in the open by the **Palo Alto AI Research Lab** — a small,
 independent effort to give individuals an open-source "second brain" and a CRM that
 manages both human contacts *and* AI agents (C(H+A)RM), tied together by the RDR loop
-(Recall → Deep Research → Decide).
+(Recall → Deep Research → Decide). The memory ledger, the RDR loop and a trace scorer
+ship today; the second brain and the CRM are planned.
 
 There is no company behind this and no paywall. If it saves you time or you want to
 see it grow, you can help fund the work:

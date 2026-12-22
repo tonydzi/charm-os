@@ -1,6 +1,6 @@
 # Examples (synthetic only)
 
-Everything in this folder is **fabricated**. No real person, contact, or message appears here. These files exist to show the shape of the data the framework works with.
+Everything in this folder is **fabricated**. No real person, contact, or message appears here. These files show the planned shape of the data. No shipped module reads them yet.
 
 - `vault/concept-example.md` to a sample knowledge note.
 - `crm/contact-human-example.md` to a sample human contact.
