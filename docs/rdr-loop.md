@@ -16,7 +16,7 @@ Named loops (OODA, Build-Measure-Learn, PDCA) become real methods when they are 
 - a recall command (whole-word matching over the ledger and an optional notes folder; semantic and associative recall are planned),
 - a deep-research handoff format,
 - a Decision Memo template,
-- versioning that maps product progress to RDR cycles.
+- (planned) versioning that maps product progress to RDR cycles.
 
 ## Levels
 
